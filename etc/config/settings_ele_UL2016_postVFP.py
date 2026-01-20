@@ -15,12 +15,17 @@ flags = {
     'passingMVA94Xwp90isoV2' : '(passingMVA94Xwp90isoV2 == 1)',
     'passingMVA94Xwp80noisoV2' : '(passingMVA94Xwp80noisoV2 == 1)',
     'passingMVA94Xwp90noisoV2' : '(passingMVA94Xwp90noisoV2 == 1)',
-    'passingMVA94XwpLisoV2'    : '(passingMVA94XwpLisoV2 == 1)',
+    #'passingMVA94XwpLisoV2'    : '(passingMVA94XwpLisoV2 == 1)',
+    'passingMVA94XwpLisoV2'    : '(passingMVA94XwpLooseisoV2 == 1)',
     'passingMVA94XwpLnoisoV2'  : '(passingMVA94XwpLnoisoV2 == 1)',
     'passingMVA94XwpHZZisoV2'  : '(passingMVA94XwpHZZisoV2 == 1)',
+    'pass_singleele'           : '(passHltEle27WPTightGsf == 1)',
+    'pass_dieleleg1'           : '(passHltEle23Ele12CaloIdLTrackIdLIsoVLLeg1L1match == 1)',
+    'pass_dieleleg2'           : '(passHltEle23Ele12CaloIdLTrackIdLIsoVLLeg2 == 1)',
     }
 
 baseOutDir = 'results/UL2016_postVFP/tnpEleID/'
+#baseOutDir = 'results/UL2016_postVFP/tnpEleTrig/'
 
 #############################################################
 ########## samples definition  - preparing the samples
@@ -29,6 +34,7 @@ baseOutDir = 'results/UL2016_postVFP/tnpEleID/'
 ### not: you can setup another sampleDef File in inputs
 import etc.inputs.tnpSampleDef as tnpSamples
 tnpTreeDir = 'tnpEleIDs'
+#tnpTreeDir = 'tnpEleTrig'
 
 samplesDef = {
     'data'   : tnpSamples.UL2016_postVFP['data_Run2016F'].clone(),
@@ -75,8 +81,16 @@ if not samplesDef['tagSel'] is None: samplesDef['tagSel'].set_puTree('/eos/cms/s
 #############################################################
 biningDef = [
    { 'var' : 'el_sc_eta' , 'type': 'float', 'bins': [-2.5,-2.0,-1.566,-1.4442, -0.8, 0.0, 0.8, 1.4442, 1.566, 2.0, 2.5] },
-   { 'var' : 'el_pt' , 'type': 'float', 'bins': [10,20,35,50,100,200,500] },
-
+   #{ 'var' : 'el_sc_eta' , 'type': 'float', 'bins': [-2.5,-2.0,-1.566,-1.4442, -0.8, 0.0, 0.8, 1.4442, 1.566, 2.0, 2.5] },
+   #{ 'var' : 'el_sc_abseta' , 'type': 'float', 'bins': [0.0, 0.8, 1.4442, 1.566, 2.5] },
+   #Ele27 trigger
+   #{ 'var' : 'el_pt' , 'type': 'float', 'bins': [7,25,26,27,28,29,31,35,40,50,100,200,500] },
+   #Ele12 trigger leg
+   #{ 'var' : 'el_pt' , 'type': 'float', 'bins': [7,11,12,13,14,16,20,25,30,40,50,100,200,500] },
+   #Ele23 trigger leg
+   #{ 'var' : 'el_pt' , 'type': 'float', 'bins': [7,21,22,23,24,25,27,30,35,40,50,100,200,500] },
+   #WPL
+   { 'var' : 'el_pt' , 'type': 'float', 'bins': [7,10,20,35,50,100,200,500] },
 
 ]
 
@@ -85,6 +99,7 @@ biningDef = [
 #############################################################
 ### cut
 cutBase   = 'tag_Ele_pt > 35 && abs(tag_sc_eta) < 2.17 && el_q*tag_Ele_q < 0'
+#cutBase   = 'tag_Ele_pt > 35 && abs(tag_sc_eta) < 2.17 && el_q*tag_Ele_q < 0 && el_pt>7 && abs(el_sc_eta)<2.5 && abs(el_dz)<1.0 && abs(el_dxy)<0.5 && passingMVA94XwpLooseisoV2'
 
 additionalCuts = { 
     0 : 'tag_Ele_trigMVA > 0.92 ',
@@ -100,37 +115,66 @@ additionalCuts = {
 }
 
 #### or remove any additional cut (default)
-#additionalCuts = None
+additionalCuts = None
 
 #############################################################
 ########## fitting params to tune fit by hand if necessary
 #############################################################
+#tnpParNomFit = [
+#    "meanP[-0.0,-5.0,5.0]","sigmaP[0.9,0.5,5.0]",
+#    "meanF[-0.0,-5.0,5.0]","sigmaF[0.9,0.5,5.0]",
+#    "acmsP[60.,50.,80.]","betaP[0.05,0.01,0.08]","gammaP[0.1, -2, 2]","peakP[90.0]",
+#    "acmsF[60.,50.,80.]","betaF[0.05,0.01,0.08]","gammaF[0.1, -2, 2]","peakF[90.0]",
+#    ]
+
 tnpParNomFit = [
     "meanP[-0.0,-5.0,5.0]","sigmaP[0.9,0.5,5.0]",
     "meanF[-0.0,-5.0,5.0]","sigmaF[0.9,0.5,5.0]",
     "acmsP[60.,50.,80.]","betaP[0.05,0.01,0.08]","gammaP[0.1, -2, 2]","peakP[90.0]",
-    "acmsF[60.,50.,80.]","betaF[0.05,0.01,0.08]","gammaF[0.1, -2, 2]","peakF[90.0]",
+    "acmsF[50.,50.,80.]","betaF[0.02,0.01,0.08]","gammaF[0.05, -2, 2]","peakF[90.0]",
     ]
+
+#tnpParAltSigFit = [
+#    "meanP[-0.0,-5.0,5.0]","sigmaP[1,0.7,6.0]","alphaP[2.0,1.2,3.5]" ,'nP[3,-5,5]',"sigmaP_2[1.5,0.5,6.0]","sosP[1,0.5,5.0]",
+#    "meanF[-0.0,-5.0,5.0]","sigmaF[2,0.7,15.0]","alphaF[2.0,1.2,3.5]",'nF[3,-5,5]',"sigmaF_2[2.0,0.5,6.0]","sosF[1,0.5,5.0]",
+#    "acmsP[60.,50.,75.]","betaP[0.04,0.01,0.06]","gammaP[0.1, 0.005, 1]","peakP[90.0]",
+#    "acmsF[75.,50.,85.]","betaF[0.04,0.01,0.06]","gammaF[0.1, 0.005, 1]","peakF[90.0]",
+#    ]
 
 tnpParAltSigFit = [
     "meanP[-0.0,-5.0,5.0]","sigmaP[1,0.7,6.0]","alphaP[2.0,1.2,3.5]" ,'nP[3,-5,5]',"sigmaP_2[1.5,0.5,6.0]","sosP[1,0.5,5.0]",
     "meanF[-0.0,-5.0,5.0]","sigmaF[2,0.7,15.0]","alphaF[2.0,1.2,3.5]",'nF[3,-5,5]',"sigmaF_2[2.0,0.5,6.0]","sosF[1,0.5,5.0]",
     "acmsP[60.,50.,75.]","betaP[0.04,0.01,0.06]","gammaP[0.1, 0.005, 1]","peakP[90.0]",
-    "acmsF[60.,50.,75.]","betaF[0.04,0.01,0.06]","gammaF[0.1, 0.005, 1]","peakF[90.0]",
+    "acmsF[50.,50.,85.]","betaF[0.02,0.01,0.06]","gammaF[0.13, 0.005, 1]","peakF[90.0]",
     ]
+
+#tnpParAltSigFit_addGaus = [
+#    "meanP[-0.0,-5.0,5.0]","sigmaP[1,0.7,6.0]","alphaP[2.0,1.2,3.5]" ,'nP[3,-5,5]',"sigmaP_2[1.5,0.5,6.0]","sosP[1,0.5,5.0]",
+#    "meanF[-0.0,-5.0,5.0]","sigmaF[2,0.7,6.0]","alphaF[2.0,1.2,3.5]",'nF[3,-5,5]',"sigmaF_2[2.0,0.5,6.0]","sosF[1,0.5,5.0]",
+#    "meanGF[80.0,70.0,100.0]","sigmaGF[15,5.0,125.0]",
+#    "acmsP[60.,50.,75.]","betaP[0.04,0.01,0.06]","gammaP[0.1, 0.005, 1]","peakP[90.0]",
+#    "acmsF[60.,50.,85.]","betaF[0.04,0.01,0.06]","gammaF[0.1, 0.005, 1]","peakF[90.0]",
+#    ]
 
 tnpParAltSigFit_addGaus = [
     "meanP[-0.0,-5.0,5.0]","sigmaP[1,0.7,6.0]","alphaP[2.0,1.2,3.5]" ,'nP[3,-5,5]',"sigmaP_2[1.5,0.5,6.0]","sosP[1,0.5,5.0]",
-    "meanF[-0.0,-5.0,5.0]","sigmaF[2,0.7,6.0]","alphaF[2.0,1.2,3.5]",'nF[3,-5,5]',"sigmaF_2[2.0,0.5,6.0]","sosF[1,0.5,5.0]",
-    "meanGF[80.0,70.0,100.0]","sigmaGF[15,5.0,125.0]",
+    "meanF[-2.0,-5.0,5.0]","sigmaF[2,0.7,6.0]","alphaF[2.0,1.2,3.5]",'nF[3,-5,5]',"sigmaF_2[2.0,0.5,6.0]","sosF[1,0.5,5.0]",
+    "meanGF[70.0,60.0,100.0]","sigmaGF[12.0,5.0,125.0]",
     "acmsP[60.,50.,75.]","betaP[0.04,0.01,0.06]","gammaP[0.1, 0.005, 1]","peakP[90.0]",
     "acmsF[60.,50.,85.]","betaF[0.04,0.01,0.06]","gammaF[0.1, 0.005, 1]","peakF[90.0]",
     ]
          
+#tnpParAltBkgFit = [
+#    "meanP[-0.0,-5.0,5.0]","sigmaP[0.9,0.5,5.0]",
+#    "meanF[-0.0,-5.0,5.0]","sigmaF[0.9,0.5,5.0]",
+#    "alphaP[0.,-5.,5.]",
+#    "alphaF[0.,-5.,5.]",
+#    ]
+
 tnpParAltBkgFit = [
     "meanP[-0.0,-5.0,5.0]","sigmaP[0.9,0.5,5.0]",
     "meanF[-0.0,-5.0,5.0]","sigmaF[0.9,0.5,5.0]",
     "alphaP[0.,-5.,5.]",
-    "alphaF[0.,-5.,5.]",
+    "alphaF[-0.1,-5.,5.]",
     ]
         
